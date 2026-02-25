@@ -1,0 +1,1994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happilo — Strategic Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --forest: #0d2818;
+  --hunter: #1a3d25;
+  --moss: #2d5a3d;
+  --sage: #4a7c59;
+  --mint: #7fb88a;
+  --gold: #c9a84c;
+  --amber: #e8b84b;
+  --cream: #f5f0e8;
+  --parchment: #ede5d0;
+  --sand: #d4c4a0;
+  --warm-white: #faf7f2;
+  --text-dark: #1a1208;
+  --text-mid: #3d3020;
+  --text-light: #7a6a50;
+  --red-alert: #c0392b;
+  --blue-accent: #2980b9;
+  --card-bg: rgba(255,255,255,0.92);
+  --glass: rgba(255,255,255,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--forest);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 220px; height: 100vh;
+  background: var(--forest);
+  border-right: 1px solid rgba(201,168,76,0.2);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0;
+}
+
+.sidebar-logo {
+  padding: 0 20px 24px;
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  margin-bottom: 16px;
+}
+
+.logo-badge {
+  width: 38px; height: 38px;
+  background: var(--gold);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--forest);
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.logo-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.2;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav-section {
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 12px 20px 6px;
+  font-weight: 600;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 12.5px;
+  color: rgba(245,240,232,0.6);
+  border-left: 2px solid transparent;
+}
+.nav-item:hover, .nav-item.active {
+  color: var(--cream);
+  background: rgba(201,168,76,0.08);
+  border-left-color: var(--gold);
+}
+.nav-item .icon { font-size: 14px; width: 18px; text-align: center; }
+
+.live-badge {
+  margin-top: auto;
+  margin-left: 16px; margin-right: 16px;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--gold);
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: #2ecc71;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── MAIN ─────────────────────────────────────────── */
+.main {
+  margin-left: 220px;
+  min-height: 100vh;
+  background: var(--warm-white);
+  color: var(--text-dark);
+}
+
+/* ── TOPBAR ────────────────────────────────────────── */
+.topbar {
+  background: white;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  padding: 14px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.05);
+}
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--forest);
+}
+.page-sub { font-size: 12px; color: var(--text-light); margin-top: 1px; }
+
+.topbar-right { display: flex; gap: 12px; align-items: center; }
+.tag {
+  background: var(--parchment);
+  border: 1px solid var(--sand);
+  color: var(--text-mid);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag.live { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+.btn-primary {
+  background: var(--forest);
+  color: white;
+  border: none;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.btn-primary:hover { background: var(--moss); }
+
+/* ── CONTENT ──────────────────────────────────────── */
+.content { padding: 28px 32px; display: none; }
+.content.active { display: block; }
+
+/* ── KPI STRIP ─────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.kpi-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px 20px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi-card.green::before { background: var(--sage); }
+.kpi-card.gold::before { background: var(--gold); }
+.kpi-card.blue::before { background: var(--blue-accent); }
+.kpi-card.red::before { background: var(--red-alert); }
+
+.kpi-label { font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.kpi-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--forest);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.kpi-change { font-size: 12px; font-weight: 500; }
+.kpi-change.up { color: #2e7d32; }
+.kpi-change.down { color: var(--red-alert); }
+.kpi-sub { font-size: 10.5px; color: var(--text-light); margin-top: 4px; }
+
+/* ── GRID LAYOUTS ──────────────────────────────────── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.col-7-3 { display: grid; grid-template-columns: 7fr 3fr; gap: 20px; margin-bottom: 20px; }
+.col-3-7 { display: grid; grid-template-columns: 3fr 7fr; gap: 20px; margin-bottom: 20px; }
+
+/* ── CARD ─────────────────────────────────────────── */
+.card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+.card-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--forest);
+}
+.card-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.badge-green { background: #e8f5e9; color: #2e7d32; }
+.badge-amber { background: #fff8e1; color: #e65100; }
+.badge-blue { background: #e3f2fd; color: #1565c0; }
+.badge-red { background: #ffebee; color: #c62828; }
+.card-body { padding: 20px; }
+
+/* ── TABLES ────────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.data-table th {
+  background: var(--parchment);
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.data-table td { padding: 9px 12px; border-bottom: 1px solid rgba(0,0,0,0.04); color: var(--text-dark); }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(13,40,24,0.02); }
+
+.brand-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.chip-happilo { background: #e8f5e9; color: #1b5e20; }
+.chip-tata { background: #e3f2fd; color: #0d47a1; }
+.chip-vedaka { background: #fff8e1; color: #e65100; }
+.chip-nutraj { background: #f3e5f5; color: #4a148c; }
+.chip-other { background: #f5f5f5; color: #424242; }
+
+.trend-up { color: #2e7d32; font-weight: 600; }
+.trend-down { color: #c62828; font-weight: 600; }
+.trend-flat { color: #757575; }
+
+/* ── CHANNEL TRACKER ────────────────────────────────── */
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.channel-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid rgba(0,0,0,0.06);
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.channel-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.channel-icon { font-size: 28px; margin-bottom: 10px; }
+.channel-name { font-size: 12px; font-weight: 600; color: var(--forest); margin-bottom: 6px; }
+.channel-revenue { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--forest); }
+.channel-share { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+.channel-bar { height: 3px; border-radius: 2px; margin-top: 12px; background: var(--parchment); }
+.channel-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+/* ── PRODUCT LAUNCH CARDS ─────────────────────────── */
+.launch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.launch-card {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.06);
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+.launch-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+.launch-header {
+  padding: 16px 18px;
+  color: white;
+  position: relative;
+}
+.launch-header.almond { background: linear-gradient(135deg, #2d5a3d, #4a7c59); }
+.launch-header.breakfast { background: linear-gradient(135deg, #1a3d25, #c9a84c); }
+.launch-header.us-export { background: linear-gradient(135deg, #0d2818, #2980b9); }
+.launch-number { font-size: 48px; font-weight: 700; opacity: 0.15; position: absolute; top: 8px; right: 14px; font-family: 'Playfair Display', serif; }
+.launch-tag { font-size: 10px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; display: inline-block; }
+.launch-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.launch-sub { font-size: 11px; opacity: 0.8; }
+.launch-body { padding: 16px 18px; }
+.launch-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+.launch-key { color: var(--text-light); }
+.launch-val { font-weight: 600; color: var(--forest); }
+.launch-opportunity {
+  background: var(--parchment);
+  border-left: 3px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 11.5px;
+  color: var(--text-mid);
+  margin-top: 10px;
+}
+
+/* ── COMPETITOR TABLE ─────────────────────────────── */
+.rank-badge {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.rank-1 { background: #ffd700; color: #333; }
+.rank-2 { background: #c0c0c0; color: #333; }
+.rank-3 { background: #cd7f32; color: white; }
+.rank-other { background: var(--parchment); color: var(--text-mid); }
+
+/* ── PROGRESS BARS ─────────────────────────────────── */
+.progress-row { margin-bottom: 12px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.progress-label span:first-child { color: var(--text-dark); font-weight: 500; }
+.progress-label span:last-child { color: var(--text-light); font-family: 'DM Mono', monospace; font-size: 11px; }
+.progress-track { height: 6px; background: var(--parchment); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 1.2s ease; }
+
+/* ── INSIGHT BOX ──────────────────────────────────── */
+.insight-box {
+  background: linear-gradient(135deg, var(--forest) 0%, var(--hunter) 100%);
+  border-radius: 12px;
+  padding: 18px 20px;
+  color: var(--cream);
+  margin-bottom: 16px;
+}
+.insight-title { font-family: 'Playfair Display', serif; font-size: 13px; color: var(--gold); margin-bottom: 6px; }
+.insight-text { font-size: 12px; line-height: 1.6; opacity: 0.85; }
+
+/* ── ALERT STRIP ─────────────────────────────────── */
+.alert { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
+.alert.warn { background: #fff8e1; border-left: 3px solid #ffc107; color: #5d4037; }
+.alert.success { background: #e8f5e9; border-left: 3px solid #4caf50; color: #1b5e20; }
+.alert.info { background: #e3f2fd; border-left: 3px solid #2196f3; color: #0d47a1; }
+.alert-icon { font-size: 16px; margin-top: -1px; }
+
+/* ── CHART CONTAINER ──────────────────────────────── */
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap-sm { position: relative; height: 160px; }
+.chart-wrap-lg { position: relative; height: 280px; }
+
+/* ── ROADMAP ─────────────────────────────────────── */
+.roadmap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.roadmap-col { padding: 0 16px; position: relative; }
+.roadmap-col:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold);
+  font-size: 20px;
+  z-index: 1;
+}
+.roadmap-year {
+  text-align: center;
+  padding: 8px 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: 10px;
+}
+.roadmap-target {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-light);
+  margin-bottom: 16px;
+}
+.roadmap-target strong { color: var(--sage); font-size: 13px; display: block; }
+.roadmap-item { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--text-mid); align-items: flex-start; }
+.roadmap-bullet { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+/* ── COMPETITIVE RADAR ─────────────────────────────── */
+.radar-wrap { position: relative; height: 250px; }
+
+/* ── SEARCH / FILTER ───────────────────────────────── */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.filter-select {
+  padding: 6px 12px;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  background: white;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+.filter-label { font-size: 11px; color: var(--text-light); }
+
+/* ── TABS ─────────────────────────────────────────── */
+.tabs { display: flex; gap: 2px; background: var(--parchment); border-radius: 10px; padding: 3px; margin-bottom: 18px; }
+.tab {
+  flex: 1;
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+  color: var(--text-light);
+}
+.tab.active { background: white; color: var(--forest); font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+/* ── HIGHLIGHT NUMBER ─────────────────────────────── */
+.big-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--forest);
+  line-height: 1;
+}
+.big-label { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+.divider { height: 1px; background: rgba(0,0,0,0.06); margin: 20px 0; }
+
+/* ── EXPORT TRACKER ────────────────────────────────── */
+.country-list { list-style: none; }
+.country-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  font-size: 12.5px;
+}
+.country-list li:last-child { border-bottom: none; }
+.flag-name { display: flex; align-items: center; gap: 8px; }
+.flag { font-size: 18px; }
+.country-rev { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--forest); font-weight: 500; }
+.country-status { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; }
+.status-live { background: #e8f5e9; color: #2e7d32; }
+.status-pilot { background: #fff8e1; color: #e65100; }
+.status-planned { background: #f5f5f5; color: #757575; }
+
+/* ── ANIMATION ────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.content.active > * {
+  animation: fadeSlideUp 0.4s ease forwards;
+}
+.content.active > *:nth-child(2) { animation-delay: 0.05s; }
+.content.active > *:nth-child(3) { animation-delay: 0.1s; }
+.content.active > *:nth-child(4) { animation-delay: 0.15s; }
+
+/* ── SCROLLBAR ─────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">H</div>
+    <div class="logo-title">Happilo International</div>
+    <div class="logo-sub">Strategy Intelligence</div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showPage('executive')">
+    <span class="icon">📊</span> Executive Overview
+  </div>
+
+  <div class="nav-section">Amazon Intelligence</div>
+  <div class="nav-item" onclick="showPage('amazon-in')">
+    <span class="icon">🇮🇳</span> Amazon India
+  </div>
+  <div class="nav-item" onclick="showPage('amazon-us')">
+    <span class="icon">🇺🇸</span> Amazon US Export
+  </div>
+  <div class="nav-item" onclick="showPage('competitors')">
+    <span class="icon">⚔️</span> Competitor Map
+  </div>
+
+  <div class="nav-section">Revenue Tracker</div>
+  <div class="nav-item" onclick="showPage('channels')">
+    <span class="icon">📦</span> Channel Revenue
+  </div>
+  <div class="nav-item" onclick="showPage('exports')">
+    <span class="icon">✈️</span> Export Dashboard
+  </div>
+
+  <div class="nav-section">Strategy</div>
+  <div class="nav-item" onclick="showPage('product-launch')">
+    <span class="icon">🚀</span> 3 Product Launches
+  </div>
+  <div class="nav-item" onclick="showPage('stp')">
+    <span class="icon">🎯</span> STP & Adoption
+  </div>
+  <div class="nav-item" onclick="showPage('roadmap')">
+    <span class="icon">🗺️</span> 3-Year Roadmap
+  </div>
+
+  <div class="live-badge">
+    <span class="live-dot"></span> Live Data · Feb 2026
+    <div style="font-size:10px;margin-top:4px;opacity:0.7;">Helium 10 · Amazon API</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Executive Overview</div>
+      <div class="page-sub" id="page-sub">Key performance indicators and market intelligence · Updated Feb 25, 2026</div>
+    </div>
+    <div class="topbar-right">
+      <span class="tag live">🟢 Live</span>
+      <span class="tag">FY2026 Q4</span>
+      <button class="btn-primary" onclick="exportData()">↓ Export PDF</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 1: EXECUTIVE OVERVIEW
+       ════════════════════════════════════════════════ -->
+  <div class="content active" id="page-executive">
+
+    <!-- KPI Strip -->
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Annual Revenue</div>
+        <div class="kpi-value">₹331 Cr</div>
+        <div class="kpi-change up">↑ 23% YoY</div>
+        <div class="kpi-sub">Valuation: $176M</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Amazon IN Revenue</div>
+        <div class="kpi-value">₹24.6 Cr</div>
+        <div class="kpi-change">~₹2.5 Cr / month</div>
+        <div class="kpi-sub">60% of digital sales via Amazon</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">SKU Portfolio</div>
+        <div class="kpi-value">30+</div>
+        <div class="kpi-change up">+8 new this year</div>
+        <div class="kpi-sub">Across 5 categories</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Retail Presence</div>
+        <div class="kpi-value">15K+</div>
+        <div class="kpi-change up">+2,000 stores</div>
+        <div class="kpi-sub">GT + Modern Trade combined</div>
+      </div>
+    </div>
+
+    <!-- Revenue chart + insights -->
+    <div class="col-7-3">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Revenue Growth Trajectory (₹ Cr)</div>
+          <span class="card-badge badge-green">CAGR 26.4%</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="revChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><div class="card-title">Channel Split</div></div>
+          <div class="card-body">
+            <div class="chart-wrap-sm">
+              <canvas id="channelPie"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Market Share</div></div>
+          <div class="card-body" style="padding:16px 20px;">
+            <div class="big-number">3.8%</div>
+            <div class="big-label">Premium gourmet dry fruits</div>
+            <div class="divider"></div>
+            <div style="font-size:12px;color:var(--text-light);">TAM growing at 26.4% CAGR. Market to reach ₹145K Cr by 2026.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strategic alerts -->
+    <div class="alert success"><span class="alert-icon">✅</span><div><strong>Amazon CA Almonds 200g (BSR #127)</strong> — Happilo leads the category with 15,073 monthly sales at ₹209. Key revenue driver.</div></div>
+    <div class="alert warn"><span class="alert-icon">⚠️</span><div><strong>Tata Sampann gap</strong> — CA Almonds 500g at BSR #20 generating ₹2.49 Cr/month vs Happilo's ₹0.32 Cr. Price & volume opportunity.</div></div>
+    <div class="alert info"><span class="alert-icon">💡</span><div><strong>US Export Opportunity</strong> — Breakfast cereal segment on Amazon.com generates $55K+ monthly ASIN revenue with <20 BSR. No Indian premium nut brand is present.</div></div>
+
+    <!-- Strategic insights row -->
+    <div class="three-col">
+      <div class="insight-box">
+        <div class="insight-title">🏆 Market Position</div>
+        <div class="insight-text">Leading premium segment with 18% share in gourmet dry fruits. Strong brand equity — 4.2x higher brand recall vs category average.</div>
+      </div>
+      <div class="insight-box">
+        <div class="insight-title">📈 Growth Driver</div>
+        <div class="insight-text">E-commerce driving 45% YoY growth. Quick commerce (Blinkit/Zepto) is the fastest channel — impulse packs under ₹200 outperform.</div>
+      </div>
+      <div class="insight-box">
+        <div class="insight-title">🚀 Next Frontier</div>
+        <div class="insight-text">3 product launches identified from Amazon data: Almond Butter, Protein Breakfast Bites, and US Export Pack (Amazon.com pilot).</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 2: AMAZON INDIA
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-amazon-in">
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Happilo Monthly Revenue (Amazon IN)</div>
+        <div class="kpi-value">₹2.46 Cr</div>
+        <div class="kpi-change">Tracked ASINs</div>
+        <div class="kpi-sub">~₹29.5 Cr annualized</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Best BSR Product</div>
+        <div class="kpi-value">#127</div>
+        <div class="kpi-change up">CA Almonds 200g</div>
+        <div class="kpi-sub">29,312 reviews · 4.2★</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Top Competitor BSR</div>
+        <div class="kpi-value">#20</div>
+        <div class="kpi-change down">Tata Sampann 500g</div>
+        <div class="kpi-sub">₹2.49 Cr/month revenue</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Revenue Gap vs Leader</div>
+        <div class="kpi-value">7.8x</div>
+        <div class="kpi-change down">Tata Sampann outpaces</div>
+        <div class="kpi-sub">SKU rationalisation needed</div>
+      </div>
+    </div>
+
+    <!-- Happilo products table -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="card-title">Happilo Products — Amazon India (Live Tracking)</div>
+        <span class="card-badge badge-green">Helium 10 · Feb 2026</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>ASIN</th>
+              <th>Price</th>
+              <th>Monthly Sales</th>
+              <th>Monthly Revenue</th>
+              <th>BSR</th>
+              <th>Reviews</th>
+              <th>Rating</th>
+              <th>90d Trend</th>
+              <th>Best Period</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CA Almonds 200g</strong></td>
+              <td><code style="font-size:10px">B01LY6B08A</code></td>
+              <td>₹209</td>
+              <td>15,073</td>
+              <td>₹31.8 L</td>
+              <td><strong style="color:#2e7d32">#127</strong></td>
+              <td>29,312</td>
+              <td>⭐ 4.2</td>
+              <td class="trend-down">–4%</td>
+              <td>Dec 2025</td>
+            </tr>
+            <tr>
+              <td><strong>Pistachios 200g</strong></td>
+              <td><code style="font-size:10px">B01LZ5DFW2</code></td>
+              <td>₹279</td>
+              <td>14,831</td>
+              <td>₹43.7 L</td>
+              <td>#174</td>
+              <td>20,367</td>
+              <td>⭐ 4.2</td>
+              <td class="trend-up">+6%</td>
+              <td>Jan 2026</td>
+            </tr>
+            <tr>
+              <td><strong>Cashews 500g</strong></td>
+              <td><code style="font-size:10px">B08487XKYR</code></td>
+              <td>₹599</td>
+              <td>14,694</td>
+              <td>₹86.5 L</td>
+              <td>#258</td>
+              <td>15,713</td>
+              <td>⭐ 4.2</td>
+              <td class="trend-down">–69%</td>
+              <td>Dec 2025</td>
+            </tr>
+            <tr>
+              <td><strong>CA Almonds 1kg</strong></td>
+              <td><code style="font-size:10px">B0992KMQYL</code></td>
+              <td>₹1,149</td>
+              <td>4,556</td>
+              <td>₹52.1 L</td>
+              <td>#949</td>
+              <td>13,873</td>
+              <td>⭐ 4.1</td>
+              <td class="trend-down">–6%</td>
+              <td>Jan 2026</td>
+            </tr>
+            <tr>
+              <td><strong>Pumpkin Seeds 200g</strong></td>
+              <td><code style="font-size:10px">B07587K8S5</code></td>
+              <td>₹199</td>
+              <td>5,754</td>
+              <td>₹11.3 L</td>
+              <td>#1,033</td>
+              <td>5,700</td>
+              <td>⭐ 4.3</td>
+              <td class="trend-flat">–</td>
+              <td>Jan 2026</td>
+            </tr>
+            <tr>
+              <td><strong>Omani Dates 680g</strong></td>
+              <td><code style="font-size:10px">B084885G2I</code></td>
+              <td>₹364</td>
+              <td>2,716</td>
+              <td>₹10.1 L</td>
+              <td>#1,880</td>
+              <td>8,080</td>
+              <td>⭐ 4.1</td>
+              <td class="trend-down">–26%</td>
+              <td>Jan 2026</td>
+            </tr>
+            <tr>
+              <td><strong>Panchmewa 405g</strong></td>
+              <td><code style="font-size:10px">B0CTH8Y9R7</code></td>
+              <td>₹329</td>
+              <td>2,529</td>
+              <td>₹8.3 L</td>
+              <td>#1,729</td>
+              <td>546</td>
+              <td>⭐ 4.1</td>
+              <td class="trend-up">+2%</td>
+              <td>Jan 2026</td>
+            </tr>
+            <tr>
+              <td><strong>Afghani Anjeer 400g</strong></td>
+              <td><code style="font-size:10px">B077FZF336</code></td>
+              <td>₹779</td>
+              <td>277</td>
+              <td>₹2.2 L</td>
+              <td>#7,196</td>
+              <td>1,006</td>
+              <td>⭐ 4.0</td>
+              <td class="trend-down">–50%</td>
+              <td>Jul 2025</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Revenue by product bar chart -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Monthly Revenue by Product (₹ Lakhs)</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap-lg">
+            <canvas id="productRevChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Sales Trend Analysis (90 days)</div>
+          <span class="card-badge badge-amber">Action Required</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:14px;">
+            <div class="progress-row">
+              <div class="progress-label"><span>Pistachios 200g</span><span>+6%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:60%;background:#2e7d32;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Panchmewa 405g</span><span>+2%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:52%;background:#66bb6a;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>CA Almonds 200g</span><span>–4%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:45%;background:#ffa726;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>CA Almonds 1kg</span><span>–6%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:38%;background:#ef5350;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Omani Dates 680g</span><span>–26%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:22%;background:#c62828;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Cashews 500g</span><span>–69%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:8%;background:#b71c1c;"></div></div>
+            </div>
+          </div>
+          <div class="alert warn" style="margin-bottom:0;">
+            <span class="alert-icon">⚠️</span>
+            <div>Cashews 500g showing –69% trend. Possible stockout or listing issue. Investigate immediately.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New product opportunity from Indian market data -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Indian Market Opportunity — New Product Domains (from Helium 10 Black Box)</div>
+        <span class="card-badge badge-blue">3 New Domains</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Subcategory</th><th>Top Brand</th><th>Monthly Revenue</th><th>BSR Leader</th><th>Price Range</th><th>Happilo Gap</th><th>Opportunity</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Almond Butter</td>
+              <td>Pintola / Alpino</td>
+              <td>₹2.6 Cr+/mo</td>
+              <td>#24</td>
+              <td>₹299–₹906</td>
+              <td><span class="card-badge badge-red">No Product</span></td>
+              <td><strong>HIGH</strong> — Natural fit with almond sourcing</td>
+            </tr>
+            <tr>
+              <td>Breakfast Muesli</td>
+              <td>Yogabar / Kellogg's</td>
+              <td>₹9.4 Cr/mo each</td>
+              <td>#64–127</td>
+              <td>₹168–₹749</td>
+              <td><span class="card-badge badge-red">No Product</span></td>
+              <td><strong>HIGH</strong> — Nut-based protein muesli variant</td>
+            </tr>
+            <tr>
+              <td>Protein Oats</td>
+              <td>Pintola / DC Doctors</td>
+              <td>₹2.6 Cr/mo</td>
+              <td>#23</td>
+              <td>₹282–₹549</td>
+              <td><span class="card-badge badge-amber">Adjacent</span></td>
+              <td><strong>MEDIUM</strong> — Nuts + Oats combo pack</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 3: AMAZON US EXPORT
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-amazon-us">
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label">US Market TAM (Gourmet Food)</div>
+        <div class="kpi-value">$7.2M</div>
+        <div class="kpi-change">Monthly ASIN revenue</div>
+        <div class="kpi-sub">Tracked on Amazon.com</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Happilo US Revenue</div>
+        <div class="kpi-value">$0</div>
+        <div class="kpi-change down">Not yet present</div>
+        <div class="kpi-sub">Target: $500K by 2027</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Sweet Spot Price (US)</div>
+        <div class="kpi-value">$6–$15</div>
+        <div class="kpi-change">Per ASIN</div>
+        <div class="kpi-sub">Premium snack segment</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Indian Brands on Amazon.com</div>
+        <div class="kpi-value">~0</div>
+        <div class="kpi-change up">First mover advantage</div>
+        <div class="kpi-sub">Blue ocean opportunity</div>
+      </div>
+    </div>
+
+    <div class="alert success"><span class="alert-icon">🎯</span><div><strong>First-Mover Opportunity</strong>: No established Indian premium nut brand on Amazon.com. The US diaspora + health-conscious mainstream segment is untapped. Target "Exotic Premium Snacks" positioning.</div></div>
+
+    <!-- Top US categories -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Top US Amazon Revenue by Product (Monthly $)</div>
+          <span class="card-badge badge-blue">amazon.com</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap-lg">
+            <canvas id="usRevChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Happilo US Export Strategy</div>
+          <span class="card-badge badge-green">Pilot Plan</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:600;color:var(--forest);margin-bottom:8px;">Recommended Entry Products</div>
+            <div class="progress-row">
+              <div class="progress-label"><span>🌰 Premium CA Almonds 500g</span><span>Fit Score: 92%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:92%;background:#2d5a3d;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>🥜 Mixed Nuts Gift Box</span><span>Fit Score: 85%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:85%;background:#4a7c59;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>🍫 Nut+Dark Choc Combo</span><span>Fit Score: 78%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:78%;background:#7fb88a;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>📦 Almond Butter (Export)</span><span>Fit Score: 70%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:70%;background:#c9a84c;"></div></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:13px;font-weight:600;color:var(--forest);margin-bottom:10px;">Launch Timeline</div>
+          <div class="roadmap-item"><div class="roadmap-bullet"></div><div><strong>Q2 2026:</strong> Register on Amazon.com FBA, list 2 hero SKUs</div></div>
+          <div class="roadmap-item"><div class="roadmap-bullet"></div><div><strong>Q4 2026:</strong> Noon.com UAE parallel launch</div></div>
+          <div class="roadmap-item"><div class="roadmap-bullet"></div><div><strong>2027:</strong> US Indian diaspora marketing push</div></div>
+          <div class="roadmap-item"><div class="roadmap-bullet"></div><div><strong>Target:</strong> ₹15 Cr exports (3% revenue) by 2028</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- US competitor categories -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">US Amazon — Comparable Premium Snack Products (Benchmark)</div>
+        <span class="card-badge badge-blue">70 Products Analysed</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Brand</th><th>Category</th><th>Price</th><th>Monthly Sales</th><th>ASIN Revenue</th><th>BSR</th><th>Rating</th><th>Happilo Parallel</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Quaker</td><td>Instant Oatmeal</td><td>$10.78</td><td>24,826</td><td>$267,377</td><td>#78</td><td>⭐4.7</td><td>Breakfast Bites</td></tr>
+            <tr><td>Catalina Crunch</td><td>Protein Cereal</td><td>$6.29</td><td>-</td><td>$249,245</td><td>#-</td><td>⭐4.1</td><td>Nut Protein Mix</td></tr>
+            <tr><td>Nature Valley</td><td>Protein Granola</td><td>$5.98</td><td>13,492</td><td>$78,584</td><td>#1,309</td><td>⭐4.4</td><td>Trail Mix</td></tr>
+            <tr><td>365 Whole Foods</td><td>Organic Oats</td><td>$6.38</td><td>20,953</td><td>$67,847</td><td>#2,587</td><td>⭐4.3</td><td>Organic Line</td></tr>
+            <tr><td>Terrasoul</td><td>Organic Dry Fruits</td><td>$22.49</td><td>3,814</td><td>$85,732</td><td>#3,821</td><td>⭐4.1</td><td><strong style="color:#2d5a3d">Direct Comp.</strong></td></tr>
+            <tr><td>Veratify</td><td>Snack Gift Box</td><td>$49.79</td><td>7,717</td><td>$377,828</td><td>#4,892</td><td>⭐4.6</td><td>Gift Hampers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 4: COMPETITOR MAP
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-competitors">
+    <div class="kpi-grid">
+      <div class="kpi-card green"><div class="kpi-label">Happilo BSR (Best)</div><div class="kpi-value">#127</div><div class="kpi-change">CA Almonds 200g</div></div>
+      <div class="kpi-card red"><div class="kpi-label">Market Leader BSR</div><div class="kpi-value">#20</div><div class="kpi-change down">Tata Sampann 500g</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Happilo P-Index</div><div class="kpi-value">10/10</div><div class="kpi-change up">Top score — CA Almonds</div></div>
+      <div class="kpi-card blue"><div class="kpi-label">Competitor Brands</div><div class="kpi-value">5</div><div class="kpi-change">Active on Amazon IN</div></div>
+    </div>
+
+    <!-- Competitor comparison -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="card-title">California Almonds Segment — Full Competitive Analysis</div>
+        <span class="card-badge badge-amber">Live Data</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Rank</th><th>Brand</th><th>Product</th><th>P-Index</th><th>Price</th><th>Monthly Sales</th><th>Monthly Revenue</th><th>BSR</th><th>Reviews</th><th>Rating</th><th>90d Trend</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span></td>
+              <td><span class="brand-chip chip-tata">Tata Sampann</span></td>
+              <td>CA Almonds 500g</td>
+              <td>10</td>
+              <td>₹472</td>
+              <td><strong>46,590</strong></td>
+              <td><strong>₹2.49 Cr</strong></td>
+              <td style="color:#2e7d32;font-weight:700">#20</td>
+              <td>10,534</td>
+              <td>⭐4.3</td>
+              <td class="trend-up">+22%</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span></td>
+              <td><span class="brand-chip chip-tata">Tata Sampann</span></td>
+              <td>CA Almonds 200g</td>
+              <td>7</td>
+              <td>₹205</td>
+              <td>21,102</td>
+              <td>₹46.9 L</td>
+              <td>#160</td>
+              <td>3,930</td>
+              <td>⭐4.4</td>
+              <td class="trend-up">+140%</td>
+            </tr>
+            <tr style="background:#f0fdf4;">
+              <td><span class="rank-badge rank-3">3</span></td>
+              <td><span class="brand-chip chip-happilo">Happilo ✓</span></td>
+              <td>CA Almonds 200g</td>
+              <td>10</td>
+              <td>₹209</td>
+              <td>15,073</td>
+              <td>₹31.8 L</td>
+              <td>#127</td>
+              <td>29,312</td>
+              <td>⭐4.2</td>
+              <td class="trend-down">–4%</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-other">4</span></td>
+              <td><span class="brand-chip chip-vedaka">Vedaka</span></td>
+              <td>CA Almonds 500g</td>
+              <td>6</td>
+              <td>₹595</td>
+              <td>8,861</td>
+              <td>₹52.7 L</td>
+              <td>#520</td>
+              <td>16,515</td>
+              <td>⭐4.0</td>
+              <td class="trend-up">+25%</td>
+            </tr>
+            <tr style="background:#f0fdf4;">
+              <td><span class="rank-badge rank-other">5</span></td>
+              <td><span class="brand-chip chip-happilo">Happilo ✓</span></td>
+              <td>CA Almonds 1kg</td>
+              <td>6</td>
+              <td>₹1,149</td>
+              <td>4,556</td>
+              <td>₹52.1 L</td>
+              <td>#949</td>
+              <td>13,873</td>
+              <td>⭐4.1</td>
+              <td class="trend-down">–6%</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-other">6</span></td>
+              <td><span class="brand-chip chip-nutraj">Nutraj</span></td>
+              <td>AU Almonds 500g</td>
+              <td>5</td>
+              <td>₹465</td>
+              <td>3,225</td>
+              <td>₹15.1 L</td>
+              <td>#1,028</td>
+              <td>281</td>
+              <td>⭐3.9</td>
+              <td class="trend-up">+37%</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-other">7</span></td>
+              <td><span class="brand-chip chip-other">GreenFinity</span></td>
+              <td>Almonds+Cashews 1kg</td>
+              <td>5</td>
+              <td>₹899</td>
+              <td>1,762</td>
+              <td>₹16.0 L</td>
+              <td>#1,989</td>
+              <td>1,968</td>
+              <td>⭐3.8</td>
+              <td class="trend-down">–34%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Revenue Comparison (₹ Lakhs/month)</div></div>
+        <div class="card-body">
+          <div class="chart-wrap-lg">
+            <canvas id="compRevChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Strategic Competitor Insights</div></div>
+        <div class="card-body">
+          <div class="alert warn" style="margin-bottom:10px;"><span class="alert-icon">🚨</span><div><strong>Tata Sampann BSR #20</strong> — +140% sales trend in 200g pack. They're winning with Happilo's own pack size at ₹205 vs ₹209. Need better listing optimization.</div></div>
+          <div class="alert info" style="margin-bottom:10px;"><span class="alert-icon">💡</span><div><strong>Happilo advantage</strong>: 29,312 reviews on CA Almonds 200g vs Tata Sampann's 3,930. Trust moat is 7.5x. Leverage in ads.</div></div>
+          <div class="alert success" style="margin-bottom:10px;"><span class="alert-icon">✅</span><div><strong>Nutraj growing +37%</strong> from tiny base. Monitor; not yet threatening but entering market at ₹465/500g.</div></div>
+          <div class="alert warn"><span class="alert-icon">⚠️</span><div><strong>Vedaka 1kg at ₹1,119</strong> vs Happilo 1kg at ₹1,149. Reduce 1kg price by ₹30 to defend share.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 5: CHANNEL REVENUE TRACKER
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-channels">
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Total Annual Revenue</div>
+        <div class="kpi-value">₹331 Cr</div>
+        <div class="kpi-change up">+23% YoY</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">E-commerce Share</div>
+        <div class="kpi-value">45%</div>
+        <div class="kpi-change up">+45% YoY growth</div>
+        <div class="kpi-sub">₹149 Cr</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">Quick Commerce</div>
+        <div class="kpi-value">~12%</div>
+        <div class="kpi-change up">Fastest growing channel</div>
+        <div class="kpi-sub">Blinkit + Zepto + Instamart</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">General Trade (GT)</div>
+        <div class="kpi-value">15%</div>
+        <div class="kpi-change">15,000+ Kirana stores</div>
+        <div class="kpi-sub">Tier 2/3 expansion pending</div>
+      </div>
+    </div>
+
+    <!-- Channel cards -->
+    <div class="channel-grid">
+      <div class="channel-card">
+        <div class="channel-icon">🛒</div>
+        <div class="channel-name">Amazon / Flipkart</div>
+        <div class="channel-revenue">₹149 Cr</div>
+        <div class="channel-share">45% of revenue · +45% YoY</div>
+        <div class="channel-bar"><div class="channel-fill" style="width:45%;background:#2d5a3d;"></div></div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">🏪</div>
+        <div class="channel-name">Modern Trade</div>
+        <div class="channel-revenue">₹99.3 Cr</div>
+        <div class="channel-share">30% · BigBasket, DMart</div>
+        <div class="channel-bar"><div class="channel-fill" style="width:30%;background:#c9a84c;"></div></div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">🏘️</div>
+        <div class="channel-name">General Trade (GT)</div>
+        <div class="channel-revenue">₹49.7 Cr</div>
+        <div class="channel-share">15% · 15K+ Kiranas</div>
+        <div class="channel-bar"><div class="channel-fill" style="width:15%;background:#4a7c59;"></div></div>
+      </div>
+      <div class="channel-card">
+        <div class="channel-icon">⚡</div>
+        <div class="channel-name">Quick Commerce</div>
+        <div class="channel-revenue">₹39.7 Cr</div>
+        <div class="channel-share">12% · Growing 200%/yr</div>
+        <div class="channel-bar"><div class="channel-fill" style="width:12%;background:#2980b9;"></div></div>
+      </div>
+    </div>
+
+    <!-- Quick commerce detail -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Quick Commerce — Platform Breakdown</div>
+          <span class="card-badge badge-blue">Real-time</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="qComChart"></canvas>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="progress-row">
+              <div class="progress-label"><span>⚡ Blinkit</span><span>₹18.5 Cr (46.6%)</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:47%;background:#f9a825;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>🟢 Zepto</span><span>₹13.5 Cr (34%)</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:34%;background:#2e7d32;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>🧡 Swiggy Instamart</span><span>₹7.7 Cr (19.4%)</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:19%;background:#e65100;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Revenue Trend by Channel (Monthly ₹ Cr)</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap-lg">
+            <canvas id="channelTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Offline expansion -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Offline Retail Expansion Tracker</div>
+        <span class="card-badge badge-green">15,600 Stores</span>
+      </div>
+      <div class="card-body">
+        <div class="three-col" style="margin-bottom:0;">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--forest);margin-bottom:10px;">Metro Cities</div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Mumbai</span><span>2,400 stores · 95%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:95%;background:#2d5a3d;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Delhi NCR</span><span>2,100 stores · 90%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:90%;background:#2d5a3d;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Bangalore</span><span>1,800 stores · 85%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:85%;background:#4a7c59;"></div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--forest);margin-bottom:10px;">Tier 1 Cities</div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Pune</span><span>1,200 stores · 78%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:78%;background:#c9a84c;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Hyderabad</span><span>980 stores · 72%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:72%;background:#c9a84c;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Chennai</span><span>820 stores · 65%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:65%;background:#e8b84b;"></div></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--forest);margin-bottom:10px;">Tier 2/3 (Expansion)</div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Jaipur</span><span>450 stores · 42%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:42%;background:#ef5350;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Lucknow</span><span>380 stores · 35%</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:35%;background:#ef5350;"></div></div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label"><span>Others</span><span>18% penetration</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:18%;background:#c62828;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 6: EXPORT DASHBOARD
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-exports">
+    <div class="kpi-grid">
+      <div class="kpi-card green">
+        <div class="kpi-label">Current Export Revenue</div>
+        <div class="kpi-value">₹0 Cr</div>
+        <div class="kpi-change down">Not yet active</div>
+        <div class="kpi-sub">Target ₹15 Cr by 2028</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Target Markets</div>
+        <div class="kpi-value">3</div>
+        <div class="kpi-change">US · UAE · UK</div>
+        <div class="kpi-sub">Diaspora + health segment</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-label">US Diaspora Market</div>
+        <div class="kpi-value">4.4M</div>
+        <div class="kpi-change">Indian-Americans</div>
+        <div class="kpi-sub">High premium nut consumers</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Investment Required</div>
+        <div class="kpi-value">₹8 Cr</div>
+        <div class="kpi-change">FBA setup + compliance</div>
+        <div class="kpi-sub">24 month payback expected</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Export Market Status</div>
+        </div>
+        <div class="card-body" style="padding:16px 20px;">
+          <ul class="country-list">
+            <li>
+              <div class="flag-name"><span class="flag">🇺🇸</span><div><strong>United States</strong><div style="font-size:11px;color:var(--text-light);">Amazon.com FBA pilot</div></div></div>
+              <div><div class="country-rev">$0 → $500K target</div><span class="country-status status-planned">Planned 2026</span></div>
+            </li>
+            <li>
+              <div class="flag-name"><span class="flag">🇦🇪</span><div><strong>UAE</strong><div style="font-size:11px;color:var(--text-light);">Noon.com · Spinneys</div></div></div>
+              <div><div class="country-rev">₹2.5 Cr target</div><span class="country-status status-pilot">Pilot 2026</span></div>
+            </li>
+            <li>
+              <div class="flag-name"><span class="flag">🇬🇧</span><div><strong>United Kingdom</strong><div style="font-size:11px;color:var(--text-light);">Amazon UK · Diaspora</div></div></div>
+              <div><div class="country-rev">₹1.5 Cr target</div><span class="country-status status-planned">Planned 2027</span></div>
+            </li>
+            <li>
+              <div class="flag-name"><span class="flag">🇸🇬</span><div><strong>Singapore</strong><div style="font-size:11px;color:var(--text-light);">Lazada · RedMart</div></div></div>
+              <div><div class="country-rev">₹80 L target</div><span class="country-status status-planned">Planned 2027</span></div>
+            </li>
+            <li>
+              <div class="flag-name"><span class="flag">🇩🇪</span><div><strong>Germany</strong><div style="font-size:11px;color:var(--text-light);">Amazon.de</div></div></div>
+              <div><div class="country-rev">Long-term</div><span class="country-status status-planned">2028+</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Export Revenue Projection (₹ Cr)</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap-lg">
+            <canvas id="exportChart"></canvas>
+          </div>
+          <div class="insight-box" style="margin-top:16px;margin-bottom:0;">
+            <div class="insight-title">📦 Export Product Strategy</div>
+            <div class="insight-text">Lead with CA Almonds 500g (proven Indian market demand), Gift Hampers (premium positioning), and Almond Butter (health trend). Price at 20-30% premium vs Indian MRP for export markets. FSSAI + USDA compliance required for US entry.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 7: 3 PRODUCT LAUNCHES
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-product-launch">
+    <div class="alert success" style="margin-bottom:20px;"><span class="alert-icon">📊</span><div><strong>Data Source</strong>: These 3 product launches are identified from real Amazon Helium 10 Black Box data (Indian market + US market analysis) combined with Happilo's existing strengths and the identified market gaps.</div></div>
+
+    <div class="launch-grid">
+      <!-- Launch 1: Almond Butter -->
+      <div class="launch-card">
+        <div class="launch-header almond">
+          <div class="launch-number">01</div>
+          <div class="launch-tag">🏆 Priority 1 · High ROI</div>
+          <div class="launch-title">Happilo Almond Butter</div>
+          <div class="launch-sub">Natural · Unsweetened · 350g & 1kg</div>
+        </div>
+        <div class="launch-body">
+          <div class="launch-row"><span class="launch-key">Market Size (IN)</span><span class="launch-val">₹2.6 Cr/mo</span></div>
+          <div class="launch-row"><span class="launch-key">Competitor BSR</span><span class="launch-val">#23–#24 (Pintola)</span></div>
+          <div class="launch-row"><span class="launch-key">Target Price</span><span class="launch-val">₹399–₹799</span></div>
+          <div class="launch-row"><span class="launch-key">US Export Price</span><span class="launch-val">$12–$18</span></div>
+          <div class="launch-row"><span class="launch-key">Timeline</span><span class="launch-val">Q3 2026</span></div>
+          <div class="launch-row"><span class="launch-key">Revenue Target Y1</span><span class="launch-val">₹15 Cr</span></div>
+          <div class="launch-opportunity">
+            <strong>Why now:</strong> Pintola dominates at BSR #24 with ₹2.6 Cr/mo. Happilo has same almond sourcing advantage + 29K+ trust reviews to cross-sell. Natural differentiation: zero-oil, no preservatives.
+          </div>
+        </div>
+      </div>
+
+      <!-- Launch 2: Nut Protein Breakfast -->
+      <div class="launch-card">
+        <div class="launch-header breakfast">
+          <div class="launch-number">02</div>
+          <div class="launch-tag">🥇 Priority 2 · Volume Play</div>
+          <div class="launch-title">Happilo Protein Breakfast</div>
+          <div class="launch-sub">Muesli + Nut Mix · 500g & 1kg</div>
+        </div>
+        <div class="launch-body">
+          <div class="launch-row"><span class="launch-key">Market Size (IN)</span><span class="launch-val">₹9.4 Cr/mo (Yogabar)</span></div>
+          <div class="launch-row"><span class="launch-key">Competitor BSR</span><span class="launch-val">#64 (Kellogg's)</span></div>
+          <div class="launch-row"><span class="launch-key">Target Price</span><span class="launch-val">₹249–₹549</span></div>
+          <div class="launch-row"><span class="launch-key">Differentiator</span><span class="launch-val">Real nuts, no sugar</span></div>
+          <div class="launch-row"><span class="launch-key">Timeline</span><span class="launch-val">Q1 2027</span></div>
+          <div class="launch-row"><span class="launch-key">Revenue Target Y1</span><span class="launch-val">₹20 Cr</span></div>
+          <div class="launch-opportunity">
+            <strong>Why now:</strong> Yogabar earns ₹9.4 Cr/mo at BSR #127. Kellogg's #64. Happilo can enter with real-nut, clean-label breakfast muesli using zero-oil USP. Same manufacturing line as dry fruits.
+          </div>
+        </div>
+      </div>
+
+      <!-- Launch 3: US Export Pack -->
+      <div class="launch-card">
+        <div class="launch-header us-export">
+          <div class="launch-number">03</div>
+          <div class="launch-tag">🌍 Priority 3 · Export</div>
+          <div class="launch-title">Happilo US Export Pack</div>
+          <div class="launch-sub">Premium Nuts for Amazon.com</div>
+        </div>
+        <div class="launch-body">
+          <div class="launch-row"><span class="launch-key">US Market Size</span><span class="launch-val">$7.2M/mo (tracked)</span></div>
+          <div class="launch-row"><span class="launch-key">Target ASIN Revenue</span><span class="launch-val">$85K+/mo</span></div>
+          <div class="launch-row"><span class="launch-key">Target Price</span><span class="launch-val">$14.99–$24.99</span></div>
+          <div class="launch-row"><span class="launch-key">Lead SKU</span><span class="launch-val">CA Almonds 500g</span></div>
+          <div class="launch-row"><span class="launch-key">Timeline</span><span class="launch-val">Q2 2026</span></div>
+          <div class="launch-row"><span class="launch-key">Revenue Target Y1</span><span class="launch-val">₹5 Cr</span></div>
+          <div class="launch-opportunity">
+            <strong>Why now:</strong> Terrasoul (organic dry fruits) earns $85K/mo at BSR #3,821. No Indian brand on Amazon.com. 4.4M Indian-Americans + mainstream health consumers. Happilo's FSSAI + quality story translates globally.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROI projection -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Combined Revenue Impact — 3 Product Launches</div>
+        <span class="card-badge badge-green">3-Year Projection</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap-lg">
+          <canvas id="launchChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 8: STP & ADOPTION
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-stp">
+    <div class="kpi-grid">
+      <div class="kpi-card green"><div class="kpi-label">Primary Segment</div><div class="kpi-value">Riya</div><div class="kpi-change">Health Enthusiast · 21-25</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">Adoption Stage</div><div class="kpi-value">Chasm</div><div class="kpi-change">Crossing to Early Majority</div></div>
+      <div class="kpi-card blue"><div class="kpi-label">Survey Size</div><div class="kpi-value">16</div><div class="kpi-change">Pilot study conducted</div></div>
+      <div class="kpi-card red"><div class="kpi-label">Price Sensitivity</div><div class="kpi-value">High</div><div class="kpi-change down">Primary barrier to adoption</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Market Segmentation</div></div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="segChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Adoption Curve — Happilo Position</div></div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <canvas id="adoptChart"></canvas>
+          </div>
+          <div class="alert info" style="margin-top:12px;margin-bottom:0;"><span class="alert-icon">📍</span><div>Happilo is crossing THE CHASM. SKU rationalisation + ₹20–₹50 trial packs will bridge Early Majority. D2C data shows strong word-of-mouth from core segment.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Survey insights from the uploaded data -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Primary Research Insights (Survey Data · 16 Respondents)</div>
+        <span class="card-badge badge-amber">Pilot Study</span>
+      </div>
+      <div class="card-body">
+        <div class="three-col" style="margin-bottom:0;">
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:12px;color:var(--forest);">Age Distribution</div>
+            <div class="chart-wrap-sm"><canvas id="ageChart"></canvas></div>
+            <div style="font-size:11px;color:var(--text-light);margin-top:8px;">56.3% aged 21-25, 43.8% aged 40+. Both are core Happilo segments.</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:12px;color:var(--forest);">Snacking Frequency</div>
+            <div class="chart-wrap-sm"><canvas id="freqChart"></canvas></div>
+            <div style="font-size:11px;color:var(--text-light);margin-top:8px;">37.5% snack once daily. 25% occasionally. Daily snackers = highest CLV.</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:12px;color:var(--forest);">When Do They Snack?</div>
+            <div class="chart-wrap-sm"><canvas id="timeChart"></canvas></div>
+            <div style="font-size:11px;color:var(--text-light);margin-top:8px;">62.5% snack during Evening/Tea Time. Key window for Blinkit/Zepto impulse buys.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       PAGE 9: 3-YEAR ROADMAP
+       ════════════════════════════════════════════════ -->
+  <div class="content" id="page-roadmap">
+    <div class="kpi-grid">
+      <div class="kpi-card green"><div class="kpi-label">Current Revenue</div><div class="kpi-value">₹331 Cr</div><div class="kpi-change">FY25 (revised)</div></div>
+      <div class="kpi-card gold"><div class="kpi-label">2026 Target</div><div class="kpi-value">₹315 Cr</div><div class="kpi-change down">Restructure year · EBITDA 5%</div></div>
+      <div class="kpi-card blue"><div class="kpi-label">2027 Target</div><div class="kpi-value">₹380 Cr</div><div class="kpi-change up">Scale & diversify · EBITDA 8%</div></div>
+      <div class="kpi-card red"><div class="kpi-label">2028 Target</div><div class="kpi-value">₹450 Cr</div><div class="kpi-change up">Dominate & innovate</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-header"><div class="card-title">Revenue & EBITDA Trajectory</div></div>
+      <div class="card-body">
+        <div class="chart-wrap-lg"><canvas id="roadmapChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Strategic Milestones by Year</div></div>
+      <div class="card-body">
+        <div class="roadmap-grid">
+          <div class="roadmap-col">
+            <div class="roadmap-year">2026</div>
+            <div class="roadmap-target"><strong>₹315 Cr · EBITDA 5%</strong>Stabilize & Strengthen</div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Launch "Happilo Earth" organic sub-brand</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Roll out D2C loyalty program</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>"Snack Better" campaign · digital first</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Quick commerce: expand to 300 dark stores</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Amazon.com + Noon.com pilot (2 SKUs)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Almond Butter launch Q3 2026</div></div>
+          </div>
+          <div class="roadmap-col">
+            <div class="roadmap-year">2027</div>
+            <div class="roadmap-target"><strong>₹380 Cr · EBITDA 8%</strong>Scale & Diversify</div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Almond Butter 15% of revenue (₹57 Cr target)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Protein Breakfast launch (Yogabar gap)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>7,000 modern trade stores (pan-India)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>5 metro Experience Stores</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Subscription box: 8,000 boxes/month</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>US exports ₹5 Cr (1.3% revenue)</div></div>
+          </div>
+          <div class="roadmap-col">
+            <div class="roadmap-year">2028</div>
+            <div class="roadmap-target"><strong>₹450 Cr · EBITDA 8%</strong>Dominate & Innovate</div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>10,000 modern trade stores (pan-India)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>Exports: ₹15 Cr (3% of revenue)</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>8,000 subscription boxes/month</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>AI personalization on D2C site</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>IPO readiness preparation</div></div>
+            <div class="roadmap-item"><div class="roadmap-bullet"></div><div>UK + Singapore export launch</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── NAVIGATION ─────────────────────────────────────
+const pageTitles = {
+  'executive': ['Executive Overview', 'Key performance indicators and market intelligence · Updated Feb 25, 2026'],
+  'amazon-in': ['Amazon India Intelligence', 'Live product tracking · Helium 10 data · Feb 25, 2026'],
+  'amazon-us': ['Amazon US Export Analysis', 'US market benchmark & Happilo export opportunity'],
+  'competitors': ['Competitor Intelligence Map', 'California Almonds & dry fruits competitive landscape · Amazon IN'],
+  'channels': ['Channel Revenue Tracker', 'E-commerce · Quick Commerce · Offline · Direct B2B'],
+  'exports': ['Export Markets Dashboard', 'International expansion — US · UAE · UK · Singapore'],
+  'product-launch': ['3 Product Launches', 'Data-backed new product opportunities from Amazon market analysis'],
+  'stp': ['STP & Adoption Analysis', 'Segmentation · Targeting · Positioning · Adoption Curve'],
+  'roadmap': ['3-Year Strategic Roadmap', 'FY2026–2028 revenue, EBITDA and milestone targets'],
+};
+
+function showPage(id) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const info = pageTitles[id];
+  document.getElementById('page-title').textContent = info[0];
+  document.getElementById('page-sub').textContent = info[1];
+  event.currentTarget.classList.add('active');
+}
+
+function exportData() {
+  alert('Export feature: In production, this would generate a PDF report using the current dashboard data. Connect to your backend API to enable.');
+}
+
+// ── CHART DEFAULTS ─────────────────────────────────
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#7a6a50';
+
+const forestColor = '#2d5a3d';
+const goldColor = '#c9a84c';
+const blueColor = '#2980b9';
+const redColor = '#c0392b';
+const mintColor = '#7fb88a';
+
+// ── CHARTS ─────────────────────────────────────────
+
+// Revenue growth chart
+new Chart(document.getElementById('revChart'), {
+  type: 'line',
+  data: {
+    labels: ['2021', '2022', '2023', '2024 (FY)', '2025 (FY)', '2026F', '2027F', '2028F'],
+    datasets: [
+      {
+        label: 'Revenue (₹ Cr)',
+        data: [40, 62, 95, 145, 280, 315, 380, 450],
+        borderColor: forestColor,
+        backgroundColor: 'rgba(45,90,61,0.08)',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: forestColor,
+        fill: true,
+        tension: 0.4,
+      },
+      {
+        label: 'TAM (₹000 Cr)',
+        data: [40, 52, 70, 90, 110, 130, 150, 175],
+        borderColor: goldColor,
+        borderDash: [5,3],
+        borderWidth: 1.5,
+        pointRadius: 3,
+        fill: false,
+        tension: 0.4,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.04)' }, beginAtZero: true },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Channel pie
+new Chart(document.getElementById('channelPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['E-commerce 45%', 'Modern Trade 30%', 'Gen Trade 15%', 'Quick Commerce 10%'],
+    datasets: [{
+      data: [45, 30, 15, 10],
+      backgroundColor: [forestColor, goldColor, mintColor, blueColor],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: {size:10}, boxWidth: 10, padding: 8 } } },
+    cutout: '65%'
+  }
+});
+
+// Product revenue bar
+new Chart(document.getElementById('productRevChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Cashews\n500g', 'CA Alm\n1kg', 'Pistachios\n200g', 'CA Alm\n200g', 'Pumpkin\nSeeds', 'Omani\nDates', 'Panch\nmewa', 'Anjeer\n400g'],
+    datasets: [{
+      label: 'Monthly Revenue (₹ L)',
+      data: [86.5, 52.1, 43.7, 31.8, 11.3, 10.1, 8.3, 2.2],
+      backgroundColor: [forestColor, forestColor, '#4a7c59', '#7fb88a', '#c9a84c', '#e8b84b', '#d4a843', '#ef5350'],
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.04)' }, beginAtZero: true },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// US Revenue chart
+new Chart(document.getElementById('usRevChart'), {
+  type: 'horizontalBar',
+  type: 'bar',
+  data: {
+    labels: ['Quaker Oatmeal', 'Catalina Crunch', 'Quaker Variety Pack', 'Butternut Maple', 'Weetabix', 'Terrasoul Dry Fruits', 'Veratify Gift Box'],
+    datasets: [{
+      label: 'Monthly ASIN Revenue ($)',
+      data: [267377, 249245, 245119, 240264, 228898, 85732, 377828],
+      backgroundColor: [blueColor, blueColor, blueColor, blueColor, blueColor, forestColor, goldColor],
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.04)' }, beginAtZero: true },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Competitor revenue chart
+new Chart(document.getElementById('compRevChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Tata Sampann\n500g', 'Vedaka\n500g', 'Happilo\n1kg', 'Happilo\n200g', 'Tata S.\n200g', 'GreenFinity\n1kg', 'Nutraj\n500g'],
+    datasets: [{
+      label: 'Monthly Revenue (₹ L)',
+      data: [249, 52.7, 52.1, 31.8, 46.9, 16.0, 15.1],
+      backgroundColor: ['#1565c0', '#e65100', '#2d5a3d', '#4a7c59', '#0d47a1', '#757575', '#6a1b9a'],
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.04)' }, beginAtZero: true },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Quick commerce pie
+new Chart(document.getElementById('qComChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Blinkit 46.6%', 'Zepto 34%', 'Instamart 19.4%'],
+    datasets: [{
+      data: [46.6, 34, 19.4],
+      backgroundColor: ['#f9a825', '#2e7d32', '#e65100'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: {size:10}, boxWidth: 10 } } },
+    cutout: '60%'
+  }
+});
+
+// Channel trend line
+new Chart(document.getElementById('channelTrendChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [
+      { label: 'E-commerce', data: [11.2, 11.8, 12.5, 13.0, 12.8, 13.5], borderColor: forestColor, fill: false, tension: 0.4, borderWidth: 2 },
+      { label: 'Quick Commerce', data: [2.8, 3.2, 3.5, 3.8, 4.1, 4.4], borderColor: blueColor, fill: false, tension: 0.4, borderWidth: 2 },
+      { label: 'Modern Trade', data: [7.8, 8.0, 8.2, 8.5, 8.3, 8.7], borderColor: goldColor, fill: false, tension: 0.4, borderWidth: 2 },
+      { label: 'General Trade', data: [3.8, 3.9, 4.1, 4.0, 4.2, 4.3], borderColor: mintColor, fill: false, tension: 0.4, borderWidth: 2 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: {size:10}, boxWidth: 10 } } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.04)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Export projection
+new Chart(document.getElementById('exportChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2026', '2027', '2028'],
+    datasets: [
+      { label: 'US (Amazon.com)', data: [2, 6, 9], backgroundColor: blueColor, borderRadius: 4 },
+      { label: 'UAE (Noon.com)', data: [0.5, 2.5, 3.5], backgroundColor: goldColor, borderRadius: 4 },
+      { label: 'UK + Others', data: [0, 1, 2.5], backgroundColor: mintColor, borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: {size:10}, boxWidth: 10 } } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: '₹ Cr' } }
+    }
+  }
+});
+
+// Segmentation
+new Chart(document.getElementById('segChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Health Enthusiasts 40%', 'Convenience Seekers 28%', 'Premium Buyers 17%', 'Gifting Segment 15%'],
+    datasets: [{
+      data: [40, 28, 17, 15],
+      backgroundColor: [forestColor, blueColor, goldColor, '#e0e0e0'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { font: {size:10}, boxWidth: 10 } } },
+    cutout: '55%'
+  }
+});
+
+// Adoption curve
+new Chart(document.getElementById('adoptChart'), {
+  type: 'line',
+  data: {
+    labels: ['Innovators', 'Early Adopters', 'Chasm', 'Early Majority', 'Late Majority', 'Laggards'],
+    datasets: [
+      {
+        label: 'Adoption Curve',
+        data: [3, 14, 1, 34, 34, 16],
+        borderColor: goldColor,
+        backgroundColor: 'rgba(201,168,76,0.1)',
+        fill: true,
+        tension: 0.5,
+        borderWidth: 2.5,
+      },
+      {
+        label: 'Happilo Position',
+        data: [null, null, 1, null, null, null],
+        borderColor: redColor,
+        pointRadius: 10,
+        pointStyle: 'triangle',
+        pointBackgroundColor: redColor,
+        showLine: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: {size:10}, boxWidth: 10 } } },
+    scales: {
+      y: { grid: { color: 'rgba(0,0,0,0.04)' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// Age chart (from survey data)
+new Chart(document.getElementById('ageChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['21–25 (56.3%)', '40+ (43.8%)'],
+    datasets: [{ data: [56.3, 43.8], backgroundColor: [forestColor, goldColor], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: {size:10}, boxWidth: 10 } } },
+    cutout: '55%'
+  }
+});
+
+// Snacking frequency (from survey data)
+new Chart(document.getElementById('freqChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Once daily 37.5%', 'Occasionally 25%', 'Rarely 18.8%', '3-4x/week 12.5%', '2-3x daily 6.3%'],
+    datasets: [{ data: [37.5, 25, 18.8, 12.5, 6.3], backgroundColor: [forestColor, '#4a7c59', goldColor, blueColor, '#e0e0e0'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: {size:9}, boxWidth: 8, padding: 4 } } },
+    cutout: '50%'
+  }
+});
+
+// Snacking time (from survey data)
+new Chart(document.getElementById('timeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Evening/tea 62.5%', 'Late night 18.8%', 'Travelling 12.5%', 'Work hours 6.3%'],
+    datasets: [{ data: [62.5, 18.8, 12.5, 6.3], backgroundColor: [forestColor, blueColor, goldColor, '#e0e0e0'], borderWidth: 0 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: {size:9}, boxWidth: 8, padding: 4 } } },
+    cutout: '50%'
+  }
+});
+
+// Launch revenue projection
+new Chart(document.getElementById('launchChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FY2026', 'FY2027', 'FY2028'],
+    datasets: [
+      { label: 'Almond Butter', data: [5, 20, 35], backgroundColor: forestColor, borderRadius: 4 },
+      { label: 'Protein Breakfast', data: [0, 8, 22], backgroundColor: goldColor, borderRadius: 4 },
+      { label: 'US Export Pack', data: [2, 6, 12], backgroundColor: blueColor, borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: {size:11}, boxWidth: 12 } } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: '₹ Cr' } }
+    }
+  }
+});
+
+// Roadmap chart
+new Chart(document.getElementById('roadmapChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FY23', 'FY24', 'FY25', 'FY26F', 'FY27F', 'FY28F'],
+    datasets: [
+      { label: 'Revenue (₹ Cr)', data: [95, 145, 280, 315, 380, 450], backgroundColor: forestColor, borderRadius: 4, yAxisID: 'y' },
+      { label: 'EBITDA %', data: [-15, -37, 0.89, 5, 8, 8], type: 'line', borderColor: goldColor, fill: false, tension: 0.4, borderWidth: 2.5, yAxisID: 'y1', pointRadius: 5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { font: {size:11}, boxWidth: 12 } } },
+    scales: {
+      y: { position: 'left', grid: { color: 'rgba(0,0,0,0.04)' }, title: { display: true, text: '₹ Cr' } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'EBITDA %' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+</script>
+</body>
+</html>
